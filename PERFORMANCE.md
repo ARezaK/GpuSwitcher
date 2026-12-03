@@ -117,8 +117,24 @@ On the MoE model, boost at 600 W raised prompt processing from about 8,040 to ab
 | Dense (Qwen3.8-27B) 10-min soak | +1,000 / +6,000 | 31/31 known-answer checks correct, 0 ECC errors, ~88–95 tok/s generation, ~3,460 tok/s prompts, peak 82–84 °C (before the custom fan curve) |
 | Custom fan curve, same dense load | — | peak dropped from 84 °C to 76 °C |
 
-No stock-vs-overclock speed comparison was run on Qwen3.8-27B, so there's no measured speedup for it yet. Because
-dense generation is limited by memory, it should gain at least as much from the memory offset as the MoE model.
+## 6. Dense model speedup: Qwen3.8-27B (Q8), stock vs. +250 / +6,000
+
+Measured 2026-12-03 with `tests/ab_offsets.py` under boost-mode conditions (600 W, 2,900 MHz cap), alternating
+stock → overclock → stock → overclock so drift affects both equally. Each pass ran 3 single generations,
+2 long prompts (~30k tokens) and one burst of 8 concurrent requests.
+
+| | Stock (0 / 0) | +250 core / +6,000 mem | Change |
+|---|---|---|---|
+| **Generation** (1 request) | 92.1 tok/s @ 479 W | **103.4 tok/s** @ 471 W | **+12.3%** |
+| **8 concurrent** | 237 tok/s @ 409 W | **275 tok/s** @ 407 W | **+16%** (noisy: 221–254 vs 260–291) |
+| **Long prompts** (~30k) | 3,818 tok/s @ 578 W | 3,871 tok/s @ 552 W | +1.4% at **−4.5% power** |
+| ECC errors | | 0 corrected / 0 uncorrected | |
+| Peak temperature | 70 °C | 69 °C | |
+
+Single-request generation was very consistent: both stock passes measured 92.1 tok/s, and the overclocked
+passes measured 103.5 and 103.2 tok/s. As expected for a memory-bound dense model, the memory overclock gives a larger generation gain
+here (+12%) than on the MoE model (+10%). Prompt processing is limited by the core and barely changes, but it
+gets the same speed for about 26 W less because of the core undervolt.
 
 ## Reproducing
 
@@ -129,6 +145,7 @@ cd tests
 python3 -I sweep_cfg.py caps.json 2900,2400,1800   # core-cap sweep
 python3 -I oc_sweep.py offsets.json                 # memory then core offset sweep
 python3 -I soak_known.py 250 6000 10                # 10-min stability soak at +250 / +6000
+python3 -I ab_offsets.py 250 6000 ab.json           # stock vs. overclock speedup on the loaded model (~10 min)
 ```
 
 Your results will differ: every card overclocks differently, and speeds depend on the model and quantization.

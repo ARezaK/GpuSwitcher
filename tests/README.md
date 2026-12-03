@@ -31,6 +31,14 @@ python3 -I sweep_cfg.py out.json 2900,2400,1800   # speed/power at each core clo
 python3 -I bench.py mylabel out.json                # one full benchmark at current settings
 ```
 
+```bash
+python3 -I ab_offsets.py 250 6000 ab.json           # how much faster is the overclock on this model? (~10 min)
+```
+
+`ab_offsets.py` alternates stock (0/0) and the given offsets twice each, under boost conditions (600 W,
+2,900 MHz), and prints the % change in generation, long-prompt and 8-concurrent speed and power. It
+restores `config.json` when it finishes.
+
 `oc_sweep.py` steps through memory offsets (+1000…+6000) and then core offsets (+250…+1000).
 It uses the strict byte-identical check, so the same caveat as `soak.py` applies. Run it with
 `python3 -I oc_sweep.py out.json`.
