@@ -64,8 +64,20 @@ caching is broken.
 | `--mem-fraction-static 0.92` → `0.88` | At 0.92, CUDA graph capture ran out of GPU memory, with other GPU containers also running. |
 | `--max-mamba-cache-size 24` → `64` | More saved conversation states, so several agents can stay cached. Costs about 6 GB of the KV pool (1.3M → 1.1M tokens). |
 
-Start it with `./start.sh`, and stop it with `docker stop pennyroyal`. It serves the OpenAI-compatible model `pennyroyal` on
-port 8001.
+It serves the OpenAI-compatible model `pennyroyal` on port 8001.
+
+### Switching between LM Studio and Pennyroyal
+
+`start.sh` creates a persistent container named `pennyroyal` in Docker Desktop. It edits the release's `run.sh`
+to use `run --detach` instead of `run --rm`. Run `start.sh` once, and again only after changing settings, since it
+replaces the container. After that, switch with Docker Desktop's Start and Stop buttons (or `docker start|stop pennyroyal`):
+
+* **LM Studio → Pennyroyal:** unload the model in LM Studio, then start `pennyroyal`. It's ready in about 2 minutes
+  (`docker logs -f pennyroyal`).
+* **Pennyroyal → LM Studio:** stop `pennyroyal`, then load the model in LM Studio.
+
+Only one can hold the GPU at a time, because Pennyroyal reserves about 88% of its memory. While Pennyroyal runs,
+turn off LM Studio's just-in-time model loading, or don't send it requests. The container doesn't start at boot.
 
 ## Why the RAM and disk caches can't be used under WSL2
 
