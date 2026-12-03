@@ -1,0 +1,7 @@
+# runtime output
+switcher.log
+*-result.txt
+
+# python
+__pycache__/
+*.pyc

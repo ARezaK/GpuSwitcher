@@ -1,0 +1,23 @@
+{
+  "mode": "auto",
+  "power_limit_w": 500,
+  "boost_power_limit_w": 600,
+  "efficient_cap_mhz": 2400,
+  "boost_cap_mhz": 2900,
+  "boost_enter_w": 150,
+  "boost_exit_w": 120,
+  "window_sec": 30,
+  "manual_cap_mhz": 2900,
+  "core_offset_mhz": 250,
+  "mem_offset_mhz": 6000,
+  "fan_mode": "curve",
+  "fan_curve": [
+    [40, 30],
+    [50, 40],
+    [60, 55],
+    [70, 70],
+    [75, 80],
+    [80, 90],
+    [85, 100]
+  ]
+}
