@@ -1,0 +1,60 @@
+--- config/start-27b-dflash2.sh.orig
++++ config/start-27b-dflash2.sh
+@@ -25,7 +25,7 @@
+ TARGET_MODEL="/models/Qwen3.8-27B-FP8"
+ DRAFT_MODEL="/models/Qwen3.8-27B-DFlash2"
+ # Host-RAM HiCache tier in decimal GB (SGLang sizes the pool at GB * 1e9).
+-HICACHE_SIZE_GB=96
++HICACHE_SIZE_GB=8
+ # cpu keeps vision work off the model GPU; cuda:N needs that extra device.
+ export SGLANG_MM_PREPROCESS_DEVICE=cpu
+ # Optional shared image preprocessing cache (off by default): one private
+@@ -44,7 +44,7 @@
+ # drops only the disk tier: no NIXL root, config, namespace derivation or
+ # storage-backend argument, and no data removal. run.sh decides separately
+ # whether /nixl is mounted; the two choices have to agree.
+-NIXL=on
++NIXL=off
+ # ----------------------------------------------------------------------------
+ 
+ export NUMPY_MADVISE_HUGEPAGE=0
+@@ -190,7 +190,7 @@
+ # unwritable /.tilelang and the import aborts (#65). An explicit value wins.
+ export TILELANG_CACHE_DIR="${TILELANG_CACHE_DIR:-$CACHE_BASE/tilelang}"
+ mkdir -p "$TILELANG_CACHE_DIR"
+-export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
++export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:False  # WSL2: expandable segments fail with "CUDA driver error: unknown error"
+ export SGLANG_NUMA_BIND_V2=false SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1
+ export SGLANG_PREP_IN_CUDA_GRAPH=1 SGLANG_MAMBA_CONV_DTYPE="$MAMBA_CONV_DTYPE"
+ export OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}" MKL_NUM_THREADS="${MKL_NUM_THREADS:-4}"
+@@ -224,7 +224,7 @@
+     --field "speculative_attention_mode=decode" --field "draft_tokens=$DRAFT_TOKENS" \
+     --field "draft_window_size=$DRAFT_WINDOW_SIZE" --field "hicache_io_backend=kernel" \
+     --field "hicache_mem_layout=page_first" --field "mamba_ssm_dtype=$MAMBA_SSM_DTYPE" \
+-    --field "mamba_conv_dtype=$MAMBA_CONV_DTYPE" --field "max_mamba_cache_size=24" \
++    --field "mamba_conv_dtype=$MAMBA_CONV_DTYPE" --field "max_mamba_cache_size=64" \
+     --field "mamba_max_states_per_path=5" --field "mamba_track_interval=$MAMBA_TRACK_INTERVAL" \
+     --field "mamba_radix_cache_strategy=extra_buffer_lazy" \
+     --field "prefill_attention_backend=flashinfer" \
+@@ -255,8 +255,8 @@
+   --context-length "$CONTEXT_LENGTH" --page-size "$PAGE_SIZE" \
+   "${TOKEN_CAP_ARGS[@]}" \
+   --json-model-override-args "$TARGET_OVERRIDES" \
+-  --max-running-requests 4 --sleep-on-idle --mem-fraction-static 0.92 \
+-  --max-mamba-cache-size 24 --mamba-ssm-dtype "$MAMBA_SSM_DTYPE" \
++  --max-running-requests 4 --sleep-on-idle --mem-fraction-static 0.88 \
++  --max-mamba-cache-size 64 --mamba-ssm-dtype "$MAMBA_SSM_DTYPE" \
+   --mamba-radix-cache-strategy extra_buffer_lazy --mamba-max-states-per-path 5 \
+   --mamba-track-interval "$MAMBA_TRACK_INTERVAL" \
+   --chunked-prefill-size 2048 --max-prefill-tokens 2048 \
+@@ -267,9 +267,7 @@
+   --reasoning-parser qwen3 --tool-call-parser qwen3_coder \
+   --enable-request-time-stats-logging --enable-metrics \
+   --default-chat-template-kwargs "$DEFAULT_CHAT_TEMPLATE_KWARGS" \
+-  --enable-hierarchical-cache --hicache-size "$HICACHE_SIZE_GB" --hicache-host-memory-mode cache \
+-  --hicache-write-policy write_through --hicache-io-backend kernel \
+-  --hicache-mem-layout page_first "${HICACHE_STORAGE_ARGS[@]}" \
++  `# HiCache (host-RAM tier) disabled: WSL2 caps CUDA pinned host memory at ~0.5-1 GB in total` \
+   --speculative-algorithm DFLASH --speculative-draft-model-path "$DRAFT_MODEL" \
+   --speculative-draft-load-format safetensors \
+   --speculative-draft-model-quantization unquant \

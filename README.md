@@ -87,6 +87,9 @@ The card's minimum fan speed is 30% (~1,200 RPM). This is enforced by the card's
 
 Full benchmark tables (offsets, clock caps, power limits, stability) are in **[PERFORMANCE.md](PERFORMANCE.md)**.
 
+A comparison of LM Studio with the Pennyroyal SGLang runtime on this card (about 2× faster code generation), plus notes
+on running it under WSL2, is in **[pennyroyal/README.md](pennyroyal/README.md)**.
+
 * 500 W / clock-cap sweeps: dense 27B generation is memory-bound (same speed from 2,900 down to 1,800 MHz);
   MoE 35B-A3B generation scales with core clock.
 * Offsets (+1000 core / +6000 mem): MoE 20-min soak 115/115 identical outputs, 0 ECC errors, ~220 tok/s gen
